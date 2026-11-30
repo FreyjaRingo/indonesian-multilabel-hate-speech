@@ -1,16 +1,31 @@
-# PyTorch dengan CUDA dipasang terpisah sesuai GPU: https://pytorch.org/get-started/locally/
-numpy
-pandas
-scipy
-scikit-learn
-iterative-stratification
-matplotlib
-seaborn
-scikit-posthocs
-xgboost>=2.0
-transformers>=4.40
-safetensors
-jupyter
-nbconvert
-ipykernel
-emoji>=2.10
+# Versi di bawah adalah versi yang dipakai untuk menghasilkan results/ (Python 3.11.9, Windows, RTX 3050).
+#
+# PyTorch dipasang terpisah sesuai GPU dan versi CUDA, lihat https://pytorch.org/get-started/locally/
+# Versi yang dipakai: torch 2.6.0+cu118, misalnya:
+#   pip install torch==2.6.0 --index-url https://download.pytorch.org/whl/cu118
+# Tanpa PyTorch, bagian MLP dan transformer dilewati dan hasil yang tersimpan dipakai.
+
+# data dan model klasik
+numpy==2.4.4
+pandas==3.0.3
+scipy==1.16.3
+scikit-learn==1.8.0
+iterative-stratification==0.1.9
+xgboost==3.0.2
+joblib==1.5.3
+
+# transformer (IndoBERTweet, IndoBERT-p1) dan unduhan IndoToxic2024
+transformers==5.16.1
+huggingface_hub==1.28.0
+safetensors==0.8.0
+
+# preprocessing
+emoji==2.16.0
+
+# grafik
+matplotlib==3.10.8
+seaborn==0.13.2
+
+# menjalankan notebook
+ipykernel==6.29.5
+ipython==9.4.0
