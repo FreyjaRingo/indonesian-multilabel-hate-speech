@@ -31,7 +31,6 @@ Per-label threshold tuning gave the most consistent gains for the classical mode
 ```
 Indonesian_Multilabel_Hate_Speech_Detection_Structured.ipynb      main notebook used for the paper (English)
 Indonesian_Multilabel_Hate_Speech_Detection_Structured_ID.ipynb   the same notebook with Indonesian text
-Deteksi_Ujaran_Kebencian_MultiLabel.ipynb                         earlier single-notebook version, kept for reference
 runner/controls_mnb_loss.py                                       follow-up controls: multinomial NB and MLP with focal and asymmetric loss
 runner/gpu_runner.py, runner/run_pending_thr.py, setup_gpu.bat    optional helpers for running long jobs on a local GPU
 data/processed/data_clean.csv                                     cleaned and deduplicated corpus with tweet IDs
