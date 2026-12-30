@@ -51,7 +51,7 @@ The raw corpus (`data/raw/`) and IndoToxic2024 (`data/external/`) are not stored
 
 1. Install PyTorch for your hardware (see https://pytorch.org/get-started/locally/), then run `pip install -r requirements.txt`.
 2. Open `Indonesian_Multilabel_Hate_Speech_Detection_Structured.ipynb` and run all cells from the top. The run flags (`RUN_GRID`, `RUN_GPU_MODELS`, `RUN_BERT`) are set in the first configuration cell.
-3. To rerun the follow-up controls, run `python runner/controls_mnb_loss.py mnb` or `python runner/controls_mnb_loss.py mlp` from the repository root.
+3. The last part of the notebook also runs the follow-up controls (`runner/controls_mnb_loss.py`) and rebuilds `results/stats_controls.csv` and `results/grid_selection_log.csv`.
 
 Runs already recorded in `results/experiments.csv` are skipped, so a full rerun with the stored results only rebuilds the tables and figures. XGBoost, the MLP and the transformers use CUDA when it is available. Without a GPU, these models are skipped and the stored results are used.
 
