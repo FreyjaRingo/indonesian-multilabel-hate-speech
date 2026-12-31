@@ -1,69 +1,115 @@
-# Classical Classifiers and Imbalance Corrections for Multi-Label Indonesian Hate Speech
+# Comparing Classical Classifiers and Class Imbalance Handling for Multi-Label Indonesian Hate Speech Detection
 
-This repository contains the code, data splits, run logs and out-of-fold predictions for the study *Comparative Study of Classical Classifiers and Imbalance Corrections for Multi-Label Indonesian Hate Speech*. The study uses the 12-label Indonesian Twitter corpus of Ibrohim and Budi (2019).
+This repository contains the code, data splits, run logs, out-of-fold predictions, and supplementary statistics of the paper *Comparing Classical Classifiers and Class Imbalance Handling for Multi-Label Indonesian Hate Speech Detection*. The study uses the 12-label Indonesian Twitter corpus of Ibrohim and Budi (2019).
 
 ## Authors
 
-Athallah Azhar Aulia Hadi, Yazid Dahren Fauzan, Rahadian Mirza Effendi, and Muhammad Luthfi Aziz Sunarya, Universitas Padjadjaran.
+Athallah Azhar Aulia Hadi, Muhammad Luthfi Aziz Sunarya, Danish Rahadian Mirza Effendi, Yazid Dahren Fauzan, and Afrida Helen, Universitas Padjadjaran.
 
 ## Overview
 
-The study compares complement naive Bayes, a linear support vector machine (SVM), XGBoost, and a multilayer perceptron on TF-IDF features, with fine-tuned IndoBERTweet as the transformer reference. Three levels of imbalance correction are compared:
+The study compares complement naive Bayes, a linear support vector machine (SVM), XGBoost, and a multilayer perceptron on TF-IDF features, with fine-tuned IndoBERTweet as the transformer reference. Three levels of imbalance handling are compared:
 
 - data level: MLSMOTE and ML-ROS oversampling
 - algorithm level: class weighting and imbalance-aware losses (focal and asymmetric loss)
 - decision level: per-label threshold tuning
 
-Each classifier is run with binary relevance (BR) and classifier chains (CC). All models use the same 12,773 deduplicated tweets and the same five folds from iterative stratification. Hyperparameters and thresholds are chosen on an inner validation split only, so the outer test folds are never used for any selection. Models are compared with a paired permutation test and the corrected resampled t-test, with Holm correction. A cross-corpus test on IndoToxic2024 checks how the models transfer to newer data.
+Each classifier is run with binary relevance (BR) and classifier chains (CC). All models use the same 12,773 deduplicated tweets and the same five folds. Hyperparameters and thresholds are chosen on an inner validation split. Models are compared with a paired permutation test and the corrected resampled t-test, with Holm correction inside each family of comparisons.
 
-Main results (mean over five folds):
+Main results (mean macro F1 over five folds, run of 31 December 2026):
 
 | Model | Macro F1 |
 |---|---|
 | Linear SVM, best classical model | 0.684 |
 | IndoBERTweet | 0.757 |
-| Transformer ensemble (3 IndoBERTweet seeds and IndoBERT) | 0.778 |
+| Transformer ensemble (exploratory) | 0.777 |
 
-Per-label threshold tuning gave the most consistent gains for the classical models. Oversampling never improved on no treatment. Classifier chains reduced label-hierarchy violations of the linear SVM from 25.3% to 2.6% without lowering macro F1. See the paper for the full results and statistical tests.
+- Threshold tuning raised macro F1 in 19 of 24 comparisons, 10 of them significantly.
+- After full tuning, no gain from MLSMOTE or class weighting was detected.
+- Predicted label sets of the linear SVM broke the label hierarchy in 25.3% of the tweets with BR and in 2.6% with CC. A post-prediction rule removes all violations.
 
 ## Repository structure
 
 ```
 Indonesian_Multilabel_Hate_Speech_Detection_Structured.ipynb      main notebook used for the paper (English)
 Indonesian_Multilabel_Hate_Speech_Detection_Structured_ID.ipynb   the same notebook with Indonesian text
-runner/controls_mnb_loss.py                                       follow-up controls: multinomial NB and MLP with focal and asymmetric loss
-runner/gpu_runner.py, runner/run_pending_thr.py, setup_gpu.bat    optional helpers for running long jobs on a local GPU
-data/processed/data_clean.csv                                     cleaned and deduplicated corpus with tweet IDs
-results/folds.json                                                fold assignment (do not regenerate)
-results/experiments.csv                                           one row per run (configuration x fold) with all metrics
-results/experiments_ext.csv                                       follow-up experiments: ML-ROS, character features, transformers, ensembles
-results/experiments_controls.csv, results/stats_controls.csv      results of the follow-up controls
-results/grid_selection_log.csv                                    inner validation scores and the selected hyperparameters per fold
+runner/controls_mnb_loss.py       controls: multinomial NB and MLP with focal and asymmetric loss
+runner/revision_statistics.py     full test tables, hierarchy, identity terms, near-duplicates (no training)
+runner/svm_sensitivity.py         sensitivity of the linear SVM: C grid, inner splits, chain order, text cleaning
+runner/gpu_runner.py, runner/run_pending_thr.py, setup_gpu.bat    optional helpers for long GPU jobs
+data/processed/data_clean.csv     cleaned and deduplicated corpus
+results/folds.json                fold assignment
+results/experiments.csv           main grid, one row per configuration and fold
+results/experiments_ext.csv       follow-up runs: ML-ROS, character features, transformers, ensembles
+results/experiments_controls.csv, results/stats_controls.csv      controls and their tests
+results/grid_selection_log.csv    inner validation scores and selected hyperparameters per fold
 results/preds/, preds_ext/, preds_controls/                       out-of-fold scores per run (.npz)
-results/crosscorpus/                                              transformer scores on IndoToxic2024
-figures/                                                          figures generated by the notebook (300 dpi)
-requirements.txt                                                  Python dependencies
+results/crosscorpus/              transformer scores on IndoToxic2024
+results/revision/                 output of runner/revision_statistics.py
+results/svm_sensitivity.csv       output of runner/svm_sensitivity.py
+supplementary/                    Supplementary Material of the paper (Tables S1 to S15)
+figures/                          figures generated by the notebook
+requirements-lock.txt             exact package versions of the reported run
+requirements.txt                  package versions of the first submission
 ```
 
-The raw corpus (`data/raw/`) and IndoToxic2024 (`data/external/`) are not stored in the repository. The notebook downloads both when they are missing.
+The raw corpus (`data/raw/`) and IndoToxic2024 (`data/external/`) are not stored here. The notebook downloads both when they are missing.
 
-## Reproducing the results
+## Setup
 
-1. Install PyTorch for your hardware (see https://pytorch.org/get-started/locally/), then run `pip install -r requirements.txt`.
-2. Open `Indonesian_Multilabel_Hate_Speech_Detection_Structured.ipynb` and run all cells from the top. The run flags (`RUN_GRID`, `RUN_GPU_MODELS`, `RUN_BERT`) are set in the first configuration cell.
-3. The last part of the notebook also runs the follow-up controls (`runner/controls_mnb_loss.py`) and rebuilds `results/stats_controls.csv` and `results/grid_selection_log.csv`.
+1. Install PyTorch for your hardware (https://pytorch.org/get-started/locally/). The reported run used `torch==2.14.1` with CUDA 13.2, the first submission `torch==2.6.0` with CUDA 11.8.
+2. Install the other packages with one of the two files:
+   - `requirements-lock.txt`: exact versions of the run reported in the paper (Python 3.14.7, RTX 4060 Laptop, commit `0df4072`).
+   - `requirements.txt`: versions of the first submission (Python 3.11.9, RTX 3050 Laptop, commit `3d58cb1`).
 
-Runs already recorded in `results/experiments.csv` are skipped, so a full rerun with the stored results only rebuilds the tables and figures. XGBoost, the MLP and the transformers use CUDA when it is available. Without a GPU, these models are skipped and the stored results are used.
+## Path A: rebuild the tables from the stored results
 
-Two sources of nondeterminism were removed. scikit-learn's `TfidfVectorizer(max_features=...)` breaks ties at the vocabulary cutoff in an unstable order, which changed macro F1 by up to 0.014 between machines on this corpus. The notebook breaks these ties alphabetically. The neighbour search in MLSMOTE is also deterministic. After both fixes, results from two machines matched for 136 of 145 CPU runs, and the remaining differences were at most 0.001 macro F1 at the configuration level.
+This path checks that the numbers in the paper follow from the stored predictions and run logs. It trains nothing when the two flags in step 1 are off.
+
+1. Keep `results/` as it is, set `RUN_CROSS_CORPUS = False` and `RUN_INFERENCE_BENCHMARK = False` in the configuration cell, and run all cells of the main notebook. Every run that is already in the logs is skipped, and the tables, tests, and figures are computed from the stored files.
+2. Run `python runner/revision_statistics.py` for the full test tables (about two minutes on a CPU). The output goes to `results/revision/`. The script prints a note when a stored prediction file does not match the run log.
+
+| Paper | Source |
+|---|---|
+| Tables 2 and 3, Figure 2 | `results/experiments.csv`, `results/experiments_ext.csv` |
+| Table 1 (times selected) | column `override` of the tuned runs in `results/experiments.csv` |
+| Table 4 | section "Cross-Corpus Evaluation" of the notebook, with `RUN_CROSS_CORPUS` on. The transformer scores are read from `results/crosscorpus/`; the four classical models are trained again on the whole corpus because their scores are not stored |
+| Inference times (Tables 2 and S15) | measured again when `RUN_INFERENCE_BENCHMARK` is on; they depend on the machine |
+| Tables S1 to S3, S5, S6, S8, S9 | `runner/revision_statistics.py` |
+| Table S11 | `results/stats_controls.csv` |
+| Table S13 | `results/svm_sensitivity.csv` |
+
+## Path B: recompute everything from scratch
+
+This path trains all models again and does not use any stored result.
+
+1. Copy the repository, then delete everything in `results/` except `folds.json`. If a file stays in `results/`, the notebook skips the runs that it contains.
+2. Run all cells of the main notebook from the top on a machine with a CUDA GPU. The log must start with `385 runs in grid, 0 done, 385 to run`. Without a GPU, XGBoost, the MLP, and the transformers cannot be recomputed.
+3. Run `python runner/revision_statistics.py` and `python runner/svm_sensitivity.py`.
+
+The results in the paper come from such a run on 31 December 2026 on an NVIDIA GeForce RTX 4060 Laptop GPU (run logs in commit `ba4882a`, predictions added in `0df4072`). The results of the first submission are in commit `3d58cb1`.
+
+### Seeds and expected agreement
+
+- Seed 42: Python, NumPy, PyTorch (CPU and CUDA), outer folds, inner split, resampling, linear SVM, XGBoost, MLP, IndoBERTweet, and IndoBERT-base-p1.
+- Seeds 1 and 2: the two extra IndoBERTweet members of the ensemble.
+- `torch.backends.cudnn.deterministic = True`.
+
+scikit-learn's `TfidfVectorizer(max_features=...)` breaks ties at the vocabulary cutoff in an unstable order, which changed macro F1 by up to 0.014 between machines on this corpus. The notebook breaks these ties alphabetically. The neighbor search in MLSMOTE is also deterministic.
+
+Between the runs in `3d58cb1` and `ba4882a`, complement naive Bayes and the linear SVM gave identical scores in every fold. XGBoost on the GPU differed by at most 0.0055 macro F1 per configuration and 0.020 in one fold. The MLP and the transformers differed by at most 0.001 in one fold.
 
 ## Data and license
 
-The corpus of Ibrohim and Budi (2019) is licensed under CC BY-NC-SA 4.0 and is available from the authors' repository: https://github.com/okkyibrohim/id-multi-label-hate-speech-and-abusive-language-detection. Any use of the data must cite:
+The corpus of Ibrohim and Budi (2019) is licensed under CC BY-NC-SA 4.0: https://github.com/okkyibrohim/id-multi-label-hate-speech-and-abusive-language-detection. The processed copy in `data/processed/` is a derivative and is shared under the same license. User names and links in the corpus are already replaced by `USER` and `URL`. The texts contain hate speech and abusive language and are meant for research only. Any use of the data must cite:
 
-Ibrohim, M. O., & Budi, I. (2019). Multi-label hate speech and abusive language detection in Indonesian Twitter. In *Proceedings of the Third Workshop on Abusive Language Online* (pp. 46-57). Association for Computational Linguistics. https://aclanthology.org/W19-3506/
+Ibrohim, M. O., & Budi, I. (2019). Multi-label hate speech and abusive language detection in Indonesian Twitter. In *Proceedings of the Third Workshop on Abusive Language Online* (pp. 46-57). Association for Computational Linguistics. https://doi.org/10.18653/v1/W19-3506
 
-The cross-corpus test uses IndoToxic2024 (Susanto et al., 2024), downloaded from Hugging Face under its own license.
+The cross-corpus test uses IndoToxic2024 (Susanto et al., 2025, https://doi.org/10.18653/v1/2025.findings-acl.966), now named IndoDiscourse on Hugging Face (`Exqrch/IndoDiscourse`, file `indotoxic2024_annotated_data_v2_final.csv`, Apache 2.0). Labels are aggregated by majority vote per label; ties are left out, and texts marked as noise or spam are removed.
+
+## AI assistance
+
+Parts of the preprocessing and data-loading code were written with ChatGPT and Claude. `runner/revision_statistics.py` and `runner/svm_sensitivity.py` were written with Claude. See Section 2.3 and the AI Declaration of the paper.
 
 ## Citation
 

@@ -1,0 +1,33 @@
+# Package versions of the run reported in the paper
+# (31 December 2026, Python 3.14.7, Windows, NVIDIA GeForce RTX 4060 Laptop GPU, commit 0df4072).
+#
+# Install PyTorch first, from the index that matches the CUDA build:
+#   pip install torch==2.14.1 torchvision==0.29.1 --index-url https://download.pytorch.org/whl/cu132
+# The run used torch 2.14.1+cu132 and torchvision 0.29.1+cu132.
+
+# data and classical models
+numpy==2.5.1
+pandas==3.0.5
+scipy==1.18.1
+scikit-learn==1.9.1
+iterative-stratification==0.1.9
+joblib==1.6.0
+xgboost==3.1.2
+
+# transformers and the IndoToxic2024 download
+transformers==5.20.2
+huggingface_hub==2.1.1
+safetensors==0.8.0
+
+# preprocessing
+emoji==2.16.0
+
+# figures
+matplotlib==3.11.1
+matplotlib-inline==0.2.2
+seaborn==0.13.2
+
+# running the notebook
+ipykernel==7.3.0
+ipython==9.17.0
+ipython_pygments_lexers==1.1.1
